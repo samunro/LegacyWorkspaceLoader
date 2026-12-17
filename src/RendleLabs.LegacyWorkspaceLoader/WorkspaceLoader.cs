@@ -49,10 +49,17 @@ namespace RendleLabs.LegacyWorkspaceLoader
             }
             
             var projects = solutionSource.Projects.ToList();
+
+            var projectPaths = new HashSet<string>(
+                projects.Select(p => p.Path),
+                StringComparer.OrdinalIgnoreCase);
+            
             while (projects.Count > 0)
             {
                 var validProjects = projects
-                    .Where(p => p.ProjectReferences.All(_projectInfos.ContainsKey))
+                    .Where(p => p.ProjectReferences
+                        .Where(projectPaths.Contains)
+                        .All(_projectInfos.ContainsKey))
                     .ToArray();
 
                 if(!validProjects.Any()) break;
